@@ -33,10 +33,10 @@ npm run test:matrix         # 通过 UI 逐项实测 4 气体 × 55 年，需 pr
 
 - `npm test`：**16/16 通过**；校验实际交付的单位、GWP、八类热岛、880 张 D281 年度 PNG、精简边界拓扑和 `dist` 污染，并确认运行时未携带离线审计文件。
 - `npm run test:shp`：通过；合成 SHP 验证共享弧段拓扑、5 位坐标、零自相交和零缺失邻接。
-- `npm run test:e2e`：**84/84 通过**，覆盖桌面 1440×900、手机 390×844 与 4K 3840×2160；包含方案 A 同源轮廓、三种模式九段线/岛礁/中文岛名顶层显示、苏丹/南苏丹合并报告单元着色、异常城市名修复、模式按钮时间跨度、署名与技术底图分行、图底分离配色、360 次悬停事件仅触发 12 次帧查询、热身后查询中位数 <16 ms、4K 像素比与 HUD 缩放；Console Error、page error、HTTP ≥ 400、非主动取消的失败请求均为 0。
+- `npm run test:e2e`：**86/86 通过**，覆盖桌面 1440×900、手机 390×844 与 4K 3840×2160；包含方案 A 同源轮廓、三种模式九段线/岛礁/中文岛名顶层显示、苏丹/南苏丹合并报告单元着色、异常城市名修复、模式按钮时间跨度、署名与技术底图分行、图底分离配色、手机端控制面板入口与可展开数据详情、360 次悬停事件仅触发 12 次帧查询、热身后查询中位数 <16 ms、4K 像素比与 HUD 缩放；Console Error、page error、HTTP ≥ 400、非主动取消的失败请求均为 0。
 - `npm run test:matrix`：**220/220 通过**，通过真实 UI 逐一选择全部温室气体/化石 CO2/CH4/N2O × 1970—2024 每一年；每个组合四张 GET 均返回 200、MapLibre raster source 完成加载，Console/page/HTTP 错误为 0。结果在 `work/raster-matrix-results.json`。
-- 从首页点击“温室气体排放”进入后的关键资源：最新一次 84/84 运行实测 `performance` **1.32 MB**、Chromium Network.loadingFinished **0.42 MB**；此前较冷缓存运行约 3.74/3.85 MB，均低于 5 MB。`content-length` 会重复累计跨域/缓存资源而不作为可靠传输口径。
-- `npm run build`：主 JS 1,123.12 kB（gzip 310.66 kB）、JSON Worker 0.32 kB、CSS 105.09 kB（gzip 18.16 kB）、HTML 16.34 kB（gzip 5.42 kB）。最大的是 MapLibre 渲染包。
+- 从首页点击“温室气体排放”进入后的关键资源：最新一次 86/86 运行实测 `performance` **1.32 MB**、Chromium Network.loadingFinished **0.42 MB**；此前较冷缓存运行约 3.74/3.85 MB，均低于 5 MB。`content-length` 会重复累计跨域/缓存资源而不作为可靠传输口径。
+- `npm run build`：主 JS 1,123.34 kB（gzip 310.74 kB）、JSON Worker 0.32 kB、CSS 105.66 kB（gzip 18.27 kB）、HTML 16.35 kB（gzip 5.42 kB）。最大的是 MapLibre 渲染包。
 - 测试截图与机器可读结果位于 `work/screenshots/`、`work/e2e-results.json`、`work/raster-matrix-results.json`、`work/verify-results.json`、`work/artifact-sizes.json`，不属于生产发布物。
 
 ### 界面设计参考
@@ -331,4 +331,6 @@ node scripts/reproject-official-boundaries.mjs --input data/official --output da
 
 **第五十轮：“地图说明”署名与技术底图分行。** 将原先可能并排显示的来源标签改为纵向两行：第一行为“作者：周熙 · 中国科学院地理科学与资源研究所”，第二行为“技术与底图：MapLibre GL JS v5 Adaptive Globe · OpenFreeMap Liberty 无国界地理参照底图”，避免把作者署名误读为底图或技术来源。E2E 新增两行实际边界位置检查，总测试数 84/84。
 
-**移动端与性能验证不是口头声明。** e2e 在 390×844 实测首页与交互地图 `scrollWidth=390`、无横向溢出、地图铺满 844 px 高、区域栏自身可横向滑动、控制面板可折叠；选中对象后详情抽屉从时间轴上方打开。最新一轮 1440×900 排放模式 `performance` 约 1.32 MB、Chromium `Network.loadingFinished` 约 0.42 MB，较冷缓存运行约 3.74/3.85 MB，均低于 10 MB 阈值；4K 3840×2160 同样无横向溢出，HUD 随视口放大且画布像素比为 1。首页本身不初始化地图或在线底图。城市热岛强度先加载城市 GeoJSON、meta、中文名与所选指标约 1.5 MB 二进制，切换八类指标才请求其余指标；D281 一次只请求当前气体年的 4 张瓦片。所有错误用包含路径和恢复命令的横幅/状态展示，不用空数组假装成功。
+**第五十一轮：修复手机端看不到控制面板与数据详情。** 手机端不再把 `#details` 永久设为 `display:none`：默认显示 47 px 高的“数据详情”折叠条，点击箭头可展开，选中对象后自动展开；控制面板折叠入口使用高对比背景，默认在底部安全区上方完整显示。页面根容器增加 `100dvh` 动态视口高度与 `env(safe-area-inset-bottom)` 安全区偏移，避免手机浏览器地址栏/底部工具栏遮挡；地图说明按钮移至区域栏下方，避免与底部抽屉重叠。E2E 新增手机端数据详情可见、展开和触控检查，总测试数 86/86。
+
+**移动端与性能验证不是口头声明。** e2e 在 390×844 实测首页与交互地图 `scrollWidth=390`、无横向溢出、地图铺满 844 px 动态视口、区域栏自身可横向滑动、控制面板入口与数据详情折叠条默认可见并可操作；选中对象后详情自动展开。最新一轮 1440×900 排放模式 `performance` 约 1.32 MB、Chromium `Network.loadingFinished` 约 0.42 MB，较冷缓存运行约 3.74/3.85 MB，均低于 10 MB 阈值；4K 3840×2160 同样无横向溢出，HUD 随视口放大且画布像素比为 1。首页本身不初始化地图或在线底图。城市热岛强度先加载城市 GeoJSON、meta、中文名与所选指标约 1.5 MB 二进制，切换八类指标才请求其余指标；D281 一次只请求当前气体年的 4 张瓦片。所有错误用包含路径和恢复命令的横幅/状态展示，不用空数组假装成功。

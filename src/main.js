@@ -112,10 +112,17 @@ function showError(error) {
 }
 function clearError() { $('error-banner').hidden = true; }
 function setStatus(text, loading = false) { const el = $('mode-status'); el.className = `status${loading ? ' loading' : ''}`; el.textContent = text; }
+function setChartCollapsed(collapsed) {
+  const panel = $('details'), button = $('chart-collapse');
+  panel.classList.toggle('collapsed', collapsed);
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.textContent = collapsed ? '▴' : '▾';
+  button.title = collapsed ? '展开详情' : '收起详情';
+}
 function detailBody(hasSelection) {
   const panel = $('details');
   panel.classList.toggle('has-selection', !!hasSelection);
-  if (hasSelection) panel.classList.remove('dismissed', 'collapsed');
+  if (hasSelection) { panel.classList.remove('dismissed'); setChartCollapsed(false); }
   return $('detail-body');
 }
 function fitHudPanels() {
@@ -1028,7 +1035,7 @@ function bindUi() {
   }));
   $('play-btn').addEventListener('click', togglePlayback);
   $('reset-btn').addEventListener('click', () => { stopPlayback(); focusRegion('global'); });
-  $('chart-collapse').addEventListener('click', () => $('details').classList.toggle('collapsed'));
+  $('chart-collapse').addEventListener('click', () => setChartCollapsed(!$('details').classList.contains('collapsed')));
   $('chart-close').addEventListener('click', () => $('details').classList.add('dismissed'));
   $('method-toggle').addEventListener('click', () => {
     const panel = $('method-panel'), collapsed = panel.classList.toggle('collapsed'), open = !collapsed;
@@ -1085,7 +1092,10 @@ async function enterSection(section, push = true) {
 }
 async function start() {
   bindUi(); initHint();
-  if (matchMedia('(max-width: 768px)').matches && !$('panel').classList.contains('collapsed')) { $('panel').classList.add('collapsed'); $('panel-toggle').setAttribute('aria-expanded', 'false'); $('panel-toggle').textContent = '展开控制面板 ▸'; }
+  if (matchMedia('(max-width: 768px)').matches) {
+    if (!$('panel').classList.contains('collapsed')) { $('panel').classList.add('collapsed'); $('panel-toggle').setAttribute('aria-expanded', 'false'); $('panel-toggle').textContent = '展开控制面板 ▸'; }
+    setChartCollapsed(true);
+  }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(assetUrl('sw.js'), { scope: assetUrl('./') }).catch(() => {});
   $('enter-emissions').addEventListener('click', () => enterSection('emissions'));
   $('enter-heat').addEventListener('click', () => enterSection('heat'));
