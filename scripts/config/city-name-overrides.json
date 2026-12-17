@@ -1,0 +1,14 @@
+{
+  "2038": {
+    "nameZh": "卡舒埃鲁-迪伊塔佩米林",
+    "reason": "MyMemory 返回含阿拉伯字母的异常音译；按原文 Cachoeiro de Itapemirim 纠正为规范中文音译"
+  },
+  "8469": {
+    "nameZh": "卡舒埃鲁-迪伊塔佩米林",
+    "reason": "MyMemory 返回含阿拉伯字母的异常音译；按原文 Cachoeiro de Itapemirim 纠正为规范中文音译"
+  },
+  "4568": {
+    "nameZh": "克利夫顿帕克（纽约州）",
+    "reason": "Wikidata 中文标签退回英文；按原文 Clifton Park, New York 统一为中文译名"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ROM": "ROU",
+  "TMP": "TLS",
+  "SEB": "SCG",
+  "YUG": "SCG",
+  "SDN": {
+    "code": "SDN",
+    "name": "Sudan and South Sudan",
+    "reason": "源 world.shp 中 SDN 行的几何实际为南苏丹，与同包 2017世界地图.shp 核对；EDGAR 2025 报告将苏丹与南苏丹合并为“Sudan and South Sudan”报告，因此保留该几何并并入 SDN 合并统计单元"
+  },
+  "SSD": {
+    "code": "SDN",
+    "name": "Sudan and South Sudan",
+    "reason": "源 world.shp 中 SSD 行的几何实际为苏丹，与同包 2017世界地图.shp 核对；并与南苏丹几何合并为 EDGAR 的 SDN 合并报告单元"
+  }
+}

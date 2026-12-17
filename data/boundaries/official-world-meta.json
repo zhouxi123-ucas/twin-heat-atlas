@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 3,
+  "sourceApprovalNumber": "GS(2016)1666号",
+  "source": "用户提供的官方标准世界地图行政区划 SHP；须由原始官方下载包与哈希证明来源",
+  "sourceFiles": {
+    "world.shp": "4272cd082bce306ec9e62dbbd102bd3d36340e77abe6bc85b597b95ddc2a7f42",
+    "world.shx": "bd4c396fe703ab54912e0290b45bc7fa17bdcde53a18bb318f89565cb5e978dd",
+    "world.dbf": "d27afe5f22902ed5ada85376db07dd320478f5f6cd1dd72b136391f8cdefbe4e",
+    "world.prj": "7660e6a61499389133c4a6c9012ca7274a5161f31599fc4222c80ff1b466a355"
+  },
+  "encoding": "utf8",
+  "coordinateReference": "WGS84 经纬度（输出）",
+  "crsMode": "wgs84-identity",
+  "sourceCrsDescription": "显式 --source-proj 指定 WGS84 经纬度；原始 PRJ 文件未修改，哈希保留在报告中",
+  "rule": "只转换坐标与简化显示几何；原始 SHP 不修改；不更换国界来源；代码纠正与合并报告单元逐项记录在 codeCorrections/aggregateUnits",
+  "codeField": "SOC",
+  "codeMap": "gs2016-1666-code-map.json",
+  "codeCorrections": [
+    {
+      "sourceCode": "SDN",
+      "targetCode": "SDN",
+      "name": "Sudan and South Sudan",
+      "reason": "源 world.shp 中 SDN 行的几何实际为南苏丹，与同包 2017世界地图.shp 核对；EDGAR 2025 报告将苏丹与南苏丹合并为“Sudan and South Sudan”报告，因此保留该几何并并入 SDN 合并统计单元"
+    },
+    {
+      "sourceCode": "SSD",
+      "targetCode": "SDN",
+      "name": "Sudan and South Sudan",
+      "reason": "源 world.shp 中 SSD 行的几何实际为苏丹，与同包 2017世界地图.shp 核对；并与南苏丹几何合并为 EDGAR 的 SDN 合并报告单元"
+    }
+  ],
+  "aggregateUnits": [
+    {
+      "code": "SDN",
+      "label": "Sudan and South Sudan",
+      "components": [
+        "SDN",
+        "SSD"
+      ],
+      "rule": "多个官方源几何合并为同一 EDGAR 报告单元；保留全部组成面与来源审计，按合并人口分母计算人均值。"
+    }
+  ],
+  "nameField": "FENAME",
+  "chinaUnit": {
+    "code": "CHN",
+    "components": [
+      "CHN",
+      "HKG",
+      "MAC",
+      "TWN"
+    ],
+    "representation": "unified CHN polygon already contains Taiwan, Hong Kong and Macao",
+    "sourceCodes": [
+      "CHN"
+    ],
+    "verifiedInternalAnchors": [
+      "台北",
+      "香港",
+      "澳门"
+    ],
+    "postSimplificationVerified": true,
+    "protectedSmallIslandPolygonParts": 3,
+    "rule": "同一来源的中国面保持完整；不删除重要岛屿，不用第三方几何补齐"
+  },
+  "supplements": {
+    "file": "official-supplements.geojson",
+    "sourceFiles": [
+      "九段线.shp",
+      "south_sea.shp"
+    ],
+    "sourceApprovalNumber": "GS(2016)1666号",
+    "nineDashLines": 10,
+    "islandLines": 455,
+    "labelPoints": 3,
+    "diaoyuFound": true,
+    "chiweiFound": true,
+    "southSeaIslands": 410
+  },
+  "topology": {
+    "method": "TopoJSON shared-arc topology; presimplify and simplify shared arcs, repair invalid simplified arcs from full topology, rebuild topology for validation, convert to GeoJSON, restore whole small-island features that would otherwise disappear",
+    "quantization": 0,
+    "coordinateDecimals": 5,
+    "simplificationWeight": 0.02,
+    "minRingAreaSquareDegrees": 0,
+    "sharedArcs": 40883,
+    "restoredSmallFeatures": [
+      "ABW",
+      "AIA",
+      "ASM",
+      "ATG",
+      "BMU",
+      "COK",
+      "CYM",
+      "FSM",
+      "GRD",
+      "KIR",
+      "KNA",
+      "MDV",
+      "MHL",
+      "MLT",
+      "MSR",
+      "MYT",
+      "NFK",
+      "NIU",
+      "NRU",
+      "PCN",
+      "PLW",
+      "SGP",
+      "SHN",
+      "SPM",
+      "SYC",
+      "TCA",
+      "TKL",
+      "TON",
+      "TUV",
+      "VCT",
+      "VGB",
+      "VIR",
+      "WLF"
+    ],
+    "repairedArcs": 49,
+    "selfIntersections": 0,
+    "missingAdjacentPairs": 0,
+    "reconstructedSharedArcs": 333,
+    "reconstructedMaxSharedArcUses": 2,
+    "reconstructedAdjacentPairs": 288,
+    "note": "共享边界在统一拓扑弧段上简化；所有输出坐标统一到固定小数位；简化产生自相交或相邻单元共享边界缺失时恢复对应完整共享弧段，并在导出后重建拓扑复核；共享边界含中国主体；台北/香港/澳门所在极小独立环原样保护；若小岛国整体被阈值抹除则恢复其原始几何，确保国家不消失"
+  },
+  "counts": {
+    "input": {
+      "features": 247,
+      "rings": 28094,
+      "vertices": 1902042,
+      "openRings": 0,
+      "shortRings": 0,
+      "zeroAreaRings": 0,
+      "planarOuterAreaSquareDegrees": 21486.460411
+    },
+    "merged": {
+      "features": 219,
+      "rings": 27247,
+      "vertices": 1838318,
+      "openRings": 0,
+      "shortRings": 0,
+      "zeroAreaRings": 0,
+      "planarOuterAreaSquareDegrees": 15353.01805
+    },
+    "output": {
+      "features": 219,
+      "rings": 1772,
+      "vertices": 148142,
+      "openRings": 0,
+      "shortRings": 0,
+      "zeroAreaRings": 0,
+      "planarOuterAreaSquareDegrees": 15320.133729
+    },
+    "removedVertices": 1690176,
+    "targetCodes": 225,
+    "matchedTargets": 219,
+    "missingEdgarCodes": [
+      "AIR",
+      "GUM",
+      "SEA"
+    ],
+    "nonSpatialMissing": [
+      "AIR",
+      "SEA"
+    ],
+    "blockingMissing": [
+      "GUM"
+    ]
+  },
+  "caveats": [
+    "输出是供全球统计分级面使用的精简件，不用于大比例尺边界判断。",
+    "审图号仅对应原始官方标准地图；专题叠加后的课程地图未获自动审核。",
+    "若原始 .prj 非 WGS84 或存在专用制图坐标，proj4 无法替代官方经纬网控制点反演；运行报告必须人工审阅。"
+  ],
+  "settingsHash": "d9171b2d08eadb541afb45547f3dd55700e931eb18035b19e788775566342b50"
+}

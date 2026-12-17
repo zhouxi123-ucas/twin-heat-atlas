@@ -1,0 +1,48 @@
+{
+  "name": "twin-heat-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "双生热场——温室气体穹顶与城市局地热岛的多尺度交互图集",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "prepare:ghg": "node scripts/prepare-ghg-totals.mjs",
+    "prepare:heat": "node scripts/prepare-heat-island.mjs",
+    "prepare:city-names": "node scripts/prepare-city-names.mjs",
+    "translate:city-names": "node scripts/translate-city-names.mjs",
+    "enrich:city-names": "node scripts/enrich-city-names-wikidata.mjs",
+    "normalize:city-names": "node scripts/normalize-city-names.mjs",
+    "prepare:boundaries": "node scripts/reproject-official-boundaries.mjs",
+    "prepare:names-zh": "node scripts/prepare-official-chinese-names.mjs",
+    "prepare:official-world-shp": "node scripts/prepare-official-world-shp.mjs --allow-missing-codes",
+    "prepare:rasters": "node scripts/prepare-d281-rasters.mjs",
+    "prepare:population": "node scripts/fetch-population.mjs",
+    "prepare:all": "npm run prepare:ghg && npm run prepare:population && npm run prepare:boundaries && npm run prepare:official-world-shp && npm run prepare:names-zh && npm run prepare:heat && npm run prepare:city-names && npm run translate:city-names && npm run enrich:city-names && npm run normalize:city-names && npm run prepare:rasters",
+    "test": "node tests/verify-derived.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:matrix": "node tests/raster-matrix.mjs",
+    "test:shp": "node tests/test-official-world-shp.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.2"
+  },
+  "devDependencies": {
+    "@mapbox/shp-write": "^0.4.3",
+    "exceljs": "^4.4.0",
+    "geotiff": "2.1.3",
+    "opencc-js": "^1.4.2",
+    "playwright-core": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "proj4": "^2.23.0",
+    "shapefile": "^0.6.6",
+    "sharp": "^0.34.5",
+    "simplify-js": "^1.2.4",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
+    "unzipper": "^0.12.3",
+    "vite": "^7.1.7"
+  }
+}

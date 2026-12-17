@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#06090d" />
+  <meta name="description" content="双生热场——温室气体穹顶与城市局地热岛的多尺度交互图集。温室气体排放、温室气体分级专题、温室气体直观呈现与八类城市热岛强度指标。" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>双生热场——温室气体穹顶与城市局地热岛的多尺度交互图集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070a0e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2341b6c4'/%3E%3Cpath d='M7 16h18M16 8c5 5 5 11 0 16M16 8c-5 5-5 11 0 16' fill='none' stroke='%23070a0e' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <section id="landing" class="landing" aria-labelledby="landing-title">
+    <div class="landing-glow landing-glow-a"></div>
+    <div class="landing-glow landing-glow-b"></div>
+    <div class="landing-content">
+      <div class="landing-hero">
+        <div class="landing-hero-copy">
+          <p class="landing-kicker">全球—国家—城市 · 1970—2024</p>
+          <h1 id="landing-title">双生<span>热场</span></h1>
+          <p class="landing-subtitle">温室气体穹顶与城市局地热岛的多尺度交互图集</p>
+          <p class="landing-question"><span>核心问题</span>不同国家、行业和气体的温室气体排放呈现怎样的全球分布与时空变化？全球 9345 个城市的昼间与夜间热岛强度，在不同指标和年份间存在哪些差异？</p>
+          <div class="landing-scope" aria-label="研究范围与时间跨度">
+            <div><b>空间范围</b><span>全球 219 个国家/地区统计单元 · 9345 个城市</span></div>
+            <div><b>时间跨度</b><span>温室气体 1970—2024 · 城市热岛 2001—2020</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="landing-options">
+        <button id="enter-emissions" class="landing-option option-emissions" type="button">
+          <strong>温室气体排放</strong>
+          <span class="option-desc">覆盖 1970—2024 年（含氟气体自 1990 年起）。可按气体、行业和年份查看国家人均排放的七级自然断点专题图（I—VII），也可逐年查看全部温室气体、化石燃料二氧化碳、甲烷和氧化亚氮的全球格网面积密度。</span>
+          <span class="option-enter">进入交互地图 →</span>
+        </button>
+        <button id="enter-heat" class="landing-option option-heat" type="button">
+          <strong>城市热岛强度</strong>
+          <span class="option-desc">覆盖 2001—2020 年，具体年份因指标而异。可切换八类指标及昼间/夜间，查看 9345 个城市的强度分布；点击城市可查看 2001—2020 年逐年变化折线。</span>
+          <span class="option-enter">进入交互地图 →</span>
+        </button>
+      </div>
+      <section class="landing-research" aria-labelledby="research-brief-title">
+        <h2 id="research-brief-title">图集说明</h2>
+        <div class="research-grid">
+          <article>
+            <h3>为什么同时研究两个“热场”</h3>
+            <p>本图集用国家、行业和气体统计呈现排放来源、构成及变化，用城市热岛强度呈现城市与农村的温差及其昼夜、指标和年际差异。两类指标共享能源、交通、建筑和土地利用等人类活动背景，但物理含义、时空尺度和政策用途不同；图集并列展示，不据此推断因果关系。</p>
+          </article>
+          <article>
+            <h3>本图集可以解决</h3>
+            <ul>
+              <li>识别不同国家和行业温室气体的排放特征与长期变化。</li>
+              <li>比较不同气体和年份的全球温室气体面积密度及其高值区域。</li>
+              <li>识别城市热岛的冷热格局、昼夜差异和 2001—2020 年变化。</li>
+              <li>为国家和行业排放来源筛查、城市热环境诊断与降温措施选址提供可追溯信息。</li>
+            </ul>
+          </article>
+          <article>
+            <h3>如何正确读图</h3>
+            <p>国家面按人均排放作七级自然断点着色（各选择动态断点），颜色越深表示人均排放越高；温室气体直观呈现使用全球格网面积密度，颜色越亮表示单位面积年排放量越高；城市热岛强度以 0 °C 为临界，红色表示城市比农村更暖，蓝色表示更冷。灰色或透明表示该对象、气体或年份无数据，不补零、不外推。</p>
+          </article>
+        </div>
+      </section>
+      <div class="landing-colophon">
+        <p class="landing-author"><span>作者</span><strong>周熙</strong> · 中国科学院地理科学与资源研究所 · 中国科学院大学《现代地图学》课程作品</p>
+        <h2 class="landing-foot">双生热场 <span>温室气体穹顶与城市局地热岛的多尺度交互图集</span></h2>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <main class="workspace">
+      <section class="map-shell" aria-label="交互地图">
+        <div id="map"></div>
+        <div id="map-loading" class="map-loading"><span class="spinner"></span><span>正在初始化 Adaptive Globe…</span></div>
+        <div class="basemap-badge" aria-label="底图无国界，仅供地理参照">底图无国界 · OpenFreeMap Liberty</div>
+        <div class="map-caption" id="map-caption">MapLibre GL JS v5 Adaptive Globe · OpenFreeMap Liberty 无国界地理参照底图 · 中文国名注记</div>
+      </section>
+
+      <header class="panel site-header" id="hud-title">
+        <div class="title-lockup">
+          <h1>双生热场</h1>
+          <p class="work-title">温室气体穹顶与城市局地热岛</p>
+          <p class="byline author-line"><span id="author">周熙</span> · 中国科学院地理科学与资源研究所</p>
+          <div class="section-row"><p class="section-indicator" id="section-indicator">温室气体排放</p><button id="back-home" class="back-home-link" type="button">← 返回首页</button></div>
+        </div>
+      </header>
+
+      <section id="panel" class="panel hud-controls" aria-label="地图控制">
+        <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-content">控制面板 ▾</button>
+        <div id="panel-content">
+          <nav class="mode-tabs" aria-label="地图模式">
+            <button class="mode-tab active" data-mode="emissions" type="button">温室气体排放 <span class="mode-years">1970—2024</span></button>
+            <button class="mode-tab" data-mode="heat" type="button">城市热岛强度 <span class="mode-years">2001—2020</span></button>
+          </nav>
+          <div id="error-banner" class="notice error" role="alert" hidden></div>
+          <div id="mode-note" class="notice info"></div>
+          <button id="locate-btn" class="button locate-btn" type="button">◎ 定位与朝向</button>
+          <div id="locate-status" class="locate-status" role="status">定位默认关闭，仅在主动点击并授权后启用。</div>
+          <div id="emission-subtabs" class="emission-subtabs" role="tablist" aria-label="温室气体排放表达方式">
+            <button class="emission-subtab active" data-emission-view="country" type="button" role="tab" aria-selected="true">温室气体分级专题</button>
+            <button class="emission-subtab" data-emission-view="raster" type="button" role="tab" aria-selected="false">温室气体直观呈现</button>
+          </div>
+          <div class="control-grid">
+            <div class="search-control" id="country-search-control">
+              <label for="country-search-input">搜索国家（中文）</label>
+              <div class="search-field">
+                <input id="country-search-input" type="search" autocomplete="off" placeholder="例如：中华人民共和国、法国、日本" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="country-search-results" />
+                <button id="country-search-clear" type="button" aria-label="清除国家搜索">清除</button>
+              </div>
+              <div id="country-search-results" class="search-results" role="listbox" hidden></div>
+            </div>
+            <div class="search-control" id="city-search-control" hidden>
+              <label for="city-search-input">搜索城市（中文）</label>
+              <div class="search-field">
+                <input id="city-search-input" type="search" autocomplete="off" placeholder="例如：北京、纽约、东京" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-search-results" />
+                <button id="city-search-clear" type="button" aria-label="清除城市搜索">清除</button>
+              </div>
+              <div id="city-search-results" class="search-results" role="listbox" hidden></div>
+            </div>
+            <label class="control">
+              <span>气体</span>
+              <select id="gas-select" aria-label="气体选择"></select>
+            </label>
+            <label class="control" id="industry-control">
+              <span>IPCC 2006 行业</span>
+              <select id="industry-select" aria-label="行业选择"></select>
+            </label>
+            <label class="control" id="indicator-control" hidden>
+              <span>城市热岛指标（8 类）</span>
+              <select id="indicator-select" aria-label="城市热岛指标选择"></select>
+            </label>
+            <label class="control" id="period-control" hidden>
+              <span>昼夜独立开关</span>
+              <select id="period-select" aria-label="昼夜选择">
+                <option value="Day">白天</option>
+                <option value="Nig">夜间</option>
+              </select>
+            </label>
+            <label class="control toggle-control" id="heat-direct-control" hidden>
+              <span>城市显示方式</span>
+              <span class="toggle-row"><input id="heat-direct-toggle" type="checkbox" />直接显示热岛强度（不聚合）</span>
+            </label>
+            <label class="control" id="opacity-control" hidden>
+              <span>栅格不透明度 <output id="opacity-output">90%</output></span>
+              <input id="opacity" type="range" min="0.25" max="1" step="0.05" value="0.9" />
+            </label>
+            <label class="control" id="country-opacity-control">
+              <span>国家填色不透明度 <output id="country-opacity-output">72%</output></span>
+              <input id="country-opacity" type="range" min="0.2" max="1" step="0.05" value="0.72" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <nav id="region-bar" class="panel region-bar" aria-label="区域聚焦">
+        <button class="region-btn" data-region="china" type="button">中国</button>
+        <button class="region-btn active" data-region="global" type="button">全球</button>
+        <button class="region-btn" data-region="asia" type="button">亚洲</button>
+        <button class="region-btn" data-region="europe" type="button">欧洲</button>
+        <button class="region-btn" data-region="north-america" type="button">北美洲</button>
+        <button class="region-btn" data-region="south-america" type="button">南美洲</button>
+        <button class="region-btn" data-region="africa" type="button">非洲</button>
+        <button class="region-btn" data-region="oceania" type="button">大洋洲</button>
+      </nav>
+
+      <aside class="panel hud-legend" aria-labelledby="legend-title">
+        <h2 id="legend-title">动态图例</h2>
+        <div id="legend"></div>
+      </aside>
+
+      <section id="details" class="panel hud-chart" aria-live="polite">
+        <div class="chart-head">
+          <div class="chart-title">数据详情</div>
+          <div class="chart-buttons">
+            <button id="chart-collapse" type="button" title="收起 / 展开详情" aria-label="收起或展开详情">▾</button>
+            <button id="chart-close" type="button" title="关闭详情" aria-label="关闭详情">×</button>
+          </div>
+        </div>
+        <div id="detail-body">
+          <h2>详情</h2>
+          <p class="muted">在“温室气体排放”中选择“温室气体分级专题”后，点击地图上的国家分级区域或使用中文搜索定位，在此处查看国家名称与真实数据。城市热岛强度支持中文搜索城市并定位。</p>
+        </div>
+      </section>
+
+      <section class="panel hud-time" aria-label="年份时间轴">
+        <div class="time-row">
+          <div class="time-year"><span class="time-caption" id="timeline-caption">年份 · 1970—2024</span><output id="year-output">2024</output></div>
+          <button id="play-btn" class="play-btn" type="button" title="播放 / 暂停年份" aria-label="播放年份">▶</button>
+          <div class="time-slider">
+            <input id="year-slider" type="range" min="1970" max="2024" step="1" value="2024" aria-label="年份 1970 至 2024" />
+            <div class="year-ticks" id="year-ticks"><span>1970</span><span>1990</span><span>2001</span><span>2020</span><span>2024</span></div>
+          </div>
+          <button id="reset-btn" class="reset-btn" type="button" title="回到默认全球视角">复位视图</button>
+        </div>
+        <div id="mode-status" class="status" role="status" aria-live="polite">正在加载真实数据…</div>
+      </section>
+
+      <section class="panel hud-method collapsed" id="method-panel">
+        <button id="method-toggle" class="method-toggle" type="button" aria-expanded="false">地图说明 ▾</button>
+        <div id="sources" class="sources-card"></div>
+      </section>
+
+      <div id="credit">作者：周熙 · 中国科学院地理科学与资源研究所 · 中国科学院大学《现代地图学》课程作品 · 无国界地理参照底图：OpenFreeMap Liberty（© OpenMapTiles · © OpenStreetMap contributors） · 专题：EDGAR_2025_GHG / D281 / 城市热岛八类指标</div>
+    </main>
+  </div>
+
+  <div id="hint-modal" class="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="hint-card">
+      <div class="kicker">读图指南 · 双生热场</div>
+      <h2 id="hint-title">先看尺度，再读颜色</h2>
+      <p class="lead">这是一张可以切换空间尺度、专题变量和年份的交互图集。按下面三步读图，快速选择专题、定位对象并查看时间变化。</p>
+      <div class="hint-row"><span class="hint-icon">◉</span><div><b>选择专题</b>：右上角模式名称旁已标出时间跨度——“温室气体排放”为 1970—2024，包含“温室气体分级专题”和“温室气体直观呈现”；“城市热岛强度”为 2001—2020，可选择八类指标与白天/夜间，并可勾选“直接显示热岛强度（不聚合）”查看全球城市热岛强度。</div></div>
+      <div class="hint-row"><span class="hint-icon">👆</span><div><b>搜索或点击对象</b>：输入中文国家名或城市名可直接定位；点击国家分级面或城市点后，在右下数据详情查看中文名称、数值、排名或历史折线。</div></div>
+      <div class="hint-row"><span class="hint-icon">▶</span><div><b>操作时间与视图</b>：底部滑块或播放键按当前专题的年份跨度演进；上方区域栏可聚焦中国、全球和各大洲；支持Ctrl+滚轮或双指缩放、拖动 Globe，“复位视图”可回到全球。</div></div>
+      <button id="hint-go" class="go" type="button">开始读图</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

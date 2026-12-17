@@ -1,0 +1,11 @@
+{
+  "name": "双生热场——温室气体穹顶与城市局地热岛",
+  "short_name": "双生热场",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06090d",
+  "theme_color": "#06090d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
