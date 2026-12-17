@@ -167,10 +167,10 @@
       </section>
 
       <aside class="panel hud-legend" aria-labelledby="legend-title">
-        <div class="legend-head">
-          <h2 id="legend-title">动态图例</h2>
-          <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="true" aria-controls="legend">收起图例 ▴</button>
-        </div>
+        <button id="legend-toggle" class="legend-head legend-toggle" type="button" aria-expanded="true" aria-controls="legend" aria-label="收起动态图例">
+          <span id="legend-title" class="legend-title">动态图例</span>
+          <span class="legend-chevron" aria-hidden="true">▴</span>
+        </button>
         <div id="legend"></div>
       </aside>
 
@@ -179,7 +179,6 @@
           <div class="chart-title">数据详情</div>
           <div class="chart-buttons">
             <button id="chart-collapse" type="button" title="收起详情" aria-label="收起或展开详情" aria-expanded="true">▾</button>
-            <button id="chart-close" type="button" title="关闭详情" aria-label="关闭详情">×</button>
           </div>
         </div>
         <div id="detail-body">

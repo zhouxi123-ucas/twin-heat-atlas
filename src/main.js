@@ -124,12 +124,32 @@ function setLegendCollapsed(collapsed) {
   const panel = document.querySelector('.hud-legend'), button = $('legend-toggle');
   panel.classList.toggle('collapsed', collapsed);
   button.setAttribute('aria-expanded', String(!collapsed));
-  button.textContent = collapsed ? '展开图例 ▾' : '收起图例 ▴';
+  button.setAttribute('aria-label', collapsed ? '展开动态图例' : '收起动态图例');
+  const chevron = button.querySelector('.legend-chevron'); if (chevron) chevron.textContent = collapsed ? '▾' : '▴';
+}
+function setPanelCollapsed(collapsed) {
+  const panel = $('panel'), button = $('panel-toggle');
+  panel.classList.toggle('collapsed', collapsed);
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.textContent = collapsed ? '控制面板 ▸' : '控制面板 ▾';
+}
+function setMethodCollapsed(collapsed) {
+  const panel = $('method-panel'), button = $('method-toggle');
+  panel.classList.toggle('collapsed', collapsed);
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.textContent = collapsed ? '地图说明 ▾' : '地图说明 ▴';
+}
+function mobileAccordion(except) {
+  if (window.innerWidth > 768) return;
+  if (except !== 'panel') setPanelCollapsed(true);
+  if (except !== 'legend') setLegendCollapsed(true);
+  if (except !== 'details') setChartCollapsed(true);
+  if (except !== 'method') setMethodCollapsed(true);
 }
 function detailBody(hasSelection) {
   const panel = $('details');
   panel.classList.toggle('has-selection', !!hasSelection);
-  if (hasSelection) { panel.classList.remove('dismissed'); setChartCollapsed(false); }
+  if (hasSelection) { mobileAccordion('details'); setChartCollapsed(false); }
   return $('detail-body');
 }
 function fitHudPanels() {
@@ -1066,19 +1086,32 @@ function bindUi() {
     state.countryOpacity = +event.target.value; $('country-opacity-output').textContent = `${Math.round(state.countryOpacity * 100)}%`;
     if (map?.getLayer('country-fill')) map.setPaintProperty('country-fill', 'fill-opacity', ['case', ['==', ['get', 'class'], -1], Math.min(0.55, state.countryOpacity * 0.7), state.countryOpacity]);
   });
-  $('panel-toggle').addEventListener('click', () => { const panel = $('panel'), collapsed = panel.classList.toggle('collapsed'); $('panel-toggle').setAttribute('aria-expanded', String(!collapsed)); $('panel-toggle').textContent = collapsed ? '展开控制面板 ▸' : '控制面板 ▾'; requestAnimationFrame(fitHudPanels); });
-  $('legend-toggle').addEventListener('click', () => setLegendCollapsed(!document.querySelector('.hud-legend').classList.contains('collapsed')));
+  $('panel-toggle').addEventListener('click', () => {
+    const willOpen = $('panel').classList.contains('collapsed');
+    if (willOpen) mobileAccordion('panel');
+    setPanelCollapsed(!willOpen);
+    requestAnimationFrame(fitHudPanels);
+  });
+  $('legend-toggle').addEventListener('click', () => {
+    const willOpen = document.querySelector('.hud-legend').classList.contains('collapsed');
+    if (willOpen) mobileAccordion('legend');
+    setLegendCollapsed(!willOpen);
+  });
   window.addEventListener('resize', () => requestAnimationFrame(() => {
     if (map) { const ratio = preferredPixelRatio(); if (Math.abs(map.getPixelRatio() - ratio) > 0.01) map.setPixelRatio(ratio); }
     fitHudPanels();
   }));
   $('play-btn').addEventListener('click', togglePlayback);
   $('reset-btn').addEventListener('click', () => { stopPlayback(); focusRegion('global'); });
-  $('chart-collapse').addEventListener('click', () => setChartCollapsed(!$('details').classList.contains('collapsed')));
-  $('chart-close').addEventListener('click', () => $('details').classList.add('dismissed'));
+  $('chart-collapse').addEventListener('click', () => {
+    const willOpen = $('details').classList.contains('collapsed');
+    if (willOpen) mobileAccordion('details');
+    setChartCollapsed(!willOpen);
+  });
   $('method-toggle').addEventListener('click', () => {
-    const panel = $('method-panel'), collapsed = panel.classList.toggle('collapsed'), open = !collapsed;
-    $('method-toggle').setAttribute('aria-expanded', String(open)); $('method-toggle').textContent = open ? '地图说明 ▴' : '地图说明 ▾';
+    const willOpen = $('method-panel').classList.contains('collapsed');
+    if (willOpen) mobileAccordion('method');
+    setMethodCollapsed(!willOpen);
   });
 }
 function renderSources() {
@@ -1132,9 +1165,10 @@ async function enterSection(section, push = true) {
 async function start() {
   bindUi(); initHint();
   if (matchMedia('(max-width: 768px)').matches) {
-    if (!$('panel').classList.contains('collapsed')) { $('panel').classList.add('collapsed'); $('panel-toggle').setAttribute('aria-expanded', 'false'); $('panel-toggle').textContent = '展开控制面板 ▸'; }
+    setPanelCollapsed(true);
     setChartCollapsed(true);
     setLegendCollapsed(true);
+    setMethodCollapsed(true);
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(assetUrl('sw.js'), { scope: assetUrl('./') }).catch(() => {});
   $('enter-emissions').addEventListener('click', () => enterSection('emissions'));
