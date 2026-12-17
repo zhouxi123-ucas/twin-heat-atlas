@@ -198,13 +198,17 @@ node scripts/reproject-official-boundaries.mjs --input data/official --output da
 - 转换器合成数据回归 `npm run test:shp` 通过；真实数据再次运行 `npm test` 与 `npm run test:e2e` 通过。早期 `data/official` 原始地图下载件当前已不在工作目录，公开 WebP 与 manifest 也已删除；状态脚本支持 `--allow-missing-source` 只更新来源状态，不会伪造哈希。
 - 临时文件、原始解压件、截图都在 `work/`（Git 忽略）；Vite 开发服务器直接读取根目录 `data/`，生产构建通过 `vite.config.js` 将 `data/` 原样复制到 `dist/data/`，同时复制 `public/` 中的 manifest、Service Worker、图标与 `.nojekyll`。
 
-## 6. 公网部署与未完成事项
+## 6. 公网部署与在线访问
 
-没有执行 GitHub 仓库创建或 push，**没有公网 URL，也没有声称已经上线**。工程包含 `.github/workflows/deploy.yml` 与 `public/.nojekyll`；把包含 `public/` 派生文件和 `package-lock.json` 的工程推到 GitHub `main` 后：
+- **在线访问地址**：https://zhouxi123-ucas.github.io/twin-heat-atlas/
+- **GitHub 源码仓库**：https://github.com/zhouxi123-ucas/twin-heat-atlas
+- **部署状态**：GitHub Pages 已启用，`Deploy static map to GitHub Pages` 工作流已成功运行；线上首页、`data/ghg/meta.json`、2024 年栅格 PNG 与官方边界 GeoJSON 均返回 200，在线实际进入排放模式后 MapLibre Globe、自然断点分级和读图指南正常，无 Console/HTTP/页面异常。
+
+工程包含 `.github/workflows/deploy.yml` 与 `public/.nojekyll`；每次推送到 GitHub `main` 后自动构建和部署：
 
 1. 仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
 2. push 到 `main` 或手动运行 “Deploy static map to GitHub Pages”。
-3. 工作流只执行 `npm ci`、`npm run build`，上传 `dist` 并部署。无需把 10 GiB 原始资料放入仓库。
+3. 工作流只执行 `npm ci`、`npm run build`，由 Vite 将根目录 `data/` 与 `public/` 复制到临时 `dist/`，随后上传并部署。无需把 10 GiB 原始资料放入仓库。
 
 目前必须如实披露的限制：
 
@@ -212,7 +216,7 @@ node scripts/reproject-official-boundaries.mjs --input data/official --output da
 2. OpenFreeMap Liberty 是运行时可变的第三方在线地理参照服务，提供低饱和道路、水系、土地利用和中文国名；其 `boundary_2`、`boundary_3`、`boundary_disputed` 始终隐藏，国家模式还隐藏 Liberty 冲突陆海轮廓。国家分级色块、可见国界、同包九段线与岛礁来自本地 GS(2016)1666号官方 SHP 派生件，但专题叠加后的课程地图不属于自然资源部审图图件，也不能把官方源数据审图号解释为成品地图已重新审核。断网或服务不可达时 Liberty 样式、瓦片或字体可能无法加载，页面会明确提示并记录网络错误；本地专题数值与官方派生几何不受修改。每次进入地图仍需联网获取 Liberty；城市热岛、D281 栅格与本地统计分级几何文件本身不依赖该底图网络请求。
 3. D281 全球温室气体栅格为 z=1 四瓦片向上放大，放大后可见块状层级；Web Mercator 瓦片只到 ±85.0511°，极地区域不在这套瓦片纹理内。没有做浏览器截图级高低纬/海洋像素人工目检，自动测试验证的是数据公式、源统计、瓦片大小/颜色、220 组合的实际 GET 和 MapLibre raster source 加载。虽然公式覆盖高纬格网面积，南极点和 >85° 的栅格显示仍有上述技术限制。
 4. 热岛单位已按 Version 2 CSV 数据说明核验为 °C：该值是城市区与农村区之间的平均地表温差，不是城市内部街区尺度的连续温度分布；Version 2 已是浮点摄氏度值，页面直接显示 °C 且不再乘 0.01。
-5. UrbanRuralArea 局部小地图已按要求删除，因此城市热岛强度详情不再提供土地利用掩膜；原始离线资料仍留在 `data/`，不进入 `public/dist`。
+5. UrbanRuralArea 局部小地图已按要求删除，因此城市热岛强度详情不再提供土地利用掩膜；原始离线资料留在工程外归档目录，不进入仓库或部署物。
 6. D281 CH4 2023/2024 共 4 个负源格网已透明并记录，未追查上游数据生成原因。
 7. 国家中文名中，188 个统计单元来自外交部官网现行国家中文清单，中国使用完整国名“中华人民共和国”；30 个非主权领地不在该清单中，使用通用中文译名并在 `countries-zh.json` 单独标记；SDN 不是单一国家，而是 EDGAR 的 “Sudan and South Sudan” 合并报告单元，地图注记与搜索显示名按用户要求写作“苏丹”，点击后的数据详情标题显示“苏丹和南苏丹”，搜索别名包含“苏丹”“南苏丹”“苏丹和南苏丹”。地图源数据可能把台湾、香港、澳门作为独立标签点，国名注记过滤器明确排除 `TW/HK/MO`，但 OpenFreeMap 的矢量底图边界和政治地理内容仍由第三方提供，不能把本图视为官方审图成果。
 8. 城市中文名仍不是 9345 城全覆盖的中国政府官方译名数据库：6765 城取 GeoNames 中文别名，1750 城由 Wikidata 中文标签修正或补充，另有 654 条机器音译与 176 条词典回退。规范化脚本已保证当前 9345 个显示名全部为纯中文汉字与中文标点，并修复含阿拉伯字母的异常样本与英文残留；原始 `nameOriginal`、GeonameId、Wikidata 条目、距离、匹配方式及人工纠正前值均保留供审计，但剩余少数小城市仍可能存在非官方译名。
