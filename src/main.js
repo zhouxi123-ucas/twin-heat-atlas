@@ -99,6 +99,7 @@ const industryCache = new Map();
 let heat = null, heatSource = null, heatAllSource = null, heatFeatures = [];
 let rasterSourceId = null, rasterLayerId = null, rasterToken = 0;
 let rasterPendingSourceId = null, rasterPendingLayerId = null;
+let rasterProtocol = null, rasterPendingProtocol = null;
 let userLocationWatchId = null, userHeadingHandler = null, userPosition = null, userHeading = null, userHeadingFrame = 0;
 let playbackTimer = null, toastTimer = null;
 let hintNeedsShow = false, hintBound = false, appBootPromise = null;
@@ -609,6 +610,7 @@ function clearPendingRaster() {
   if (rasterPendingLayerId && map.getLayer(rasterPendingLayerId)) map.removeLayer(rasterPendingLayerId);
   if (rasterPendingSourceId && map.getSource(rasterPendingSourceId)) map.removeSource(rasterPendingSourceId);
   rasterPendingLayerId = rasterPendingSourceId = null;
+  if (rasterPendingProtocol) { maplibregl.removeProtocol(rasterPendingProtocol); rasterPendingProtocol = null; }
 }
 async function removeRaster() {
   rasterToken++;
@@ -616,14 +618,15 @@ async function removeRaster() {
   if (rasterLayerId && map.getLayer(rasterLayerId)) map.removeLayer(rasterLayerId);
   if (rasterSourceId && map.getSource(rasterSourceId)) map.removeSource(rasterSourceId);
   rasterLayerId = rasterSourceId = null;
+  if (rasterProtocol) { maplibregl.removeProtocol(rasterProtocol); rasterProtocol = null; }
 }
-function waitForRasterReady(sourceId, token) {
+function waitForRasterReady(sourceId, token, gas, year, protocolName) {
   return new Promise((resolve) => {
-    let finished = false, deadline = null;
+    let finished = false, deadline = null, loadError = null;
     const finish = (ready) => {
       if (finished) return; finished = true;
-      clearTimeout(deadline); map.off('sourcedata', onSourceData);
-      resolve(ready);
+      clearTimeout(deadline); map.off('sourcedata', onSourceData); map.off('error', onMapError);
+      resolve({ ready, error: loadError });
     };
     const onSourceData = (event) => {
       if (token !== rasterToken || state.mode !== 'raster' || !map.getSource(sourceId)) { finish(false); return; }
@@ -631,57 +634,86 @@ function waitForRasterReady(sourceId, token) {
       // 只等待当前新年份栅格源，不被 Liberty 底图其他仍在加载的瓦片拖住。
       if (event.sourceId === sourceId && event.isSourceLoaded) finish(true);
     };
+    const onMapError = (event) => {
+      if (token !== rasterToken || state.mode !== 'raster') return;
+      const error = event.error || {};
+      if (String(error.message || '').startsWith('当前栅格')) { loadError = error; finish(false); return; }
+      const failedUrl = String(error.url || error.request?.url || '');
+      const prefix = `/data/rasters/${gas}/${year}/`;
+      if (event.sourceId !== sourceId && !failedUrl.includes(prefix) && !failedUrl.startsWith(`${protocolName}:`)) return;
+      const match = failedUrl.match(/\/data\/rasters\/([^?#]+\.png)/);
+      const path = match ? `data/rasters/${match[1]}` : `data/rasters/${gas}/${year}/1/`;
+      const reason = error.status ? `HTTP ${error.status}` : (error.message || '网络错误');
+      loadError = new Error(`当前栅格缺失：${path}（${reason}）。请检查网络，或运行 npm run prepare:rasters 重新生成对应气体/年份的四张 PNG。`);
+      finish(false);
+    };
+    const pollSourceLoaded = () => {
+      if (finished) return;
+      if (token !== rasterToken || state.mode !== 'raster' || !map.getSource(sourceId)) { finish(false); return; }
+      if (map.isSourceLoaded(sourceId)) { finish(true); return; }
+      requestAnimationFrame(pollSourceLoaded);
+    };
     map.on('sourcedata', onSourceData);
-    // 四张 PNG 已提前 fetch 并解码；若 MapLibre 因底图持续活动未再发 idle，短暂等待后直接切换。
+    map.on('error', onMapError);
+    requestAnimationFrame(pollSourceLoaded);
+    // 若 MapLibre 因底图持续活动未再发 idle，短暂等待后直接切换；真正的瓦片 404 会被 onMapError 提前捕获。
     deadline = setTimeout(() => finish(token === rasterToken && state.mode === 'raster' && !!map.getSource(sourceId)), 1500);
   });
 }
-async function preloadRasterTiles(urls) {
-  return Promise.all(urls.map(async (tile) => {
-    try {
-      const response = await fetch(tile.url);
-      if (!response.ok) return { ok: false, tile, reason: `HTTP ${response.status}` };
-      const blob = await response.blob();
-      if (typeof createImageBitmap === 'function') { const bitmap = await createImageBitmap(blob); bitmap.close(); }
-      return { ok: true, tile };
-    } catch (error) { return { ok: false, tile, reason: error.message }; }
-  }));
-}
-function rasterTileUrl(gas, year, z, x, y) { return assetUrl(`data/rasters/${gas}/${year}/${z}/${x}/${y}.png`); }
 async function updateRaster() {
   if (state.mode !== 'raster') return;
   const token = ++rasterToken, gas = state.gas, year = state.year;
   clearPendingRaster();
   clearError(); setStatus(`正在加载 ${GAS_LABELS[gas]} · ${year} 的当前年度全球格网…`, true); $('legend').innerHTML = rasterLegend();
   try {
-    const urls = [0, 1].flatMap((x) => [0, 1].map((y) => ({ x, y, url: rasterTileUrl(gas, year, 1, x, y) })));
-    const checks = await preloadRasterTiles(urls);
-    const bad = checks.find((c) => !c.ok); if (bad) throw new Error(`当前栅格缺失：data/rasters/${gas}/${year}/1/${bad.tile.x}/${bad.tile.y}.png（${bad.reason}）。请断点续跑 npm run prepare:rasters。`);
     if (token !== rasterToken || state.mode !== 'raster' || gas !== state.gas || year !== state.year) return;
+    // MapLibre v5 Globe 在约 1.25 以下可能仅保留球面父级瓦片而不向 z1 raster source 发 GET；
+    // 在创建源之前先把全球视图提升到可请求 z1 的缩放级别，避免等到 1.5 秒兜底后才加载。
+    if (map.getZoom() > 4.2 || map.getZoom() < 1.55) map.jumpTo({ zoom: 1.55 });
+    const protocolName = `rasterbuffer-${token}`;
+    const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+    maplibregl.addProtocol(protocolName, async ({ url }, abortController) => {
+      const match = String(url).match(/\/(\d+)\/(\d+)\/(\d+)\.png(?:\?.*)?$/);
+      const path = match ? `data/rasters/${gas}/${year}/${match[1]}/${match[2]}/${match[3]}.png` : `data/rasters/${gas}/${year}/1/`;
+      let response;
+      try { response = await fetch(assetUrl(path), { signal: abortController?.signal }); }
+      catch (error) {
+        if (abortController?.signal?.aborted) throw error;
+        throw new Error(`当前栅格缺失：${path}（${error.message}）。请检查网络，或运行 npm run prepare:rasters 重新生成对应气体/年份的四张 PNG。`);
+      }
+      if (!response.ok) throw new Error(`当前栅格缺失：${path}（HTTP ${response.status}）。请断点续跑 npm run prepare:rasters 重新生成对应气体/年份的四张 PNG。`);
+      const buffer = await response.arrayBuffer();
+      const head = new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength));
+      if (head.length !== pngSignature.length || pngSignature.some((value, index) => head[index] !== value)) {
+        throw new Error(`当前栅格文件无效：${path}（不是有效 PNG）。请运行 npm run prepare:rasters 重新生成对应气体/年份的四张 PNG。`);
+      }
+      return { data: buffer };
+    });
+    rasterPendingProtocol = protocolName;
     const nextSourceId = `raster-${gas}-${year}-${token}`, nextLayerId = `${nextSourceId}-layer`;
-    const tileBase = assetUrl(`data/rasters/${gas}/${year}/`) + '{z}/{x}/{y}.png';
-    const readyPromise = waitForRasterReady(nextSourceId, token);
+    const tileBase = `${protocolName}://tile/{z}/{x}/{y}.png`;
+    const readyPromise = waitForRasterReady(nextSourceId, token, gas, year, protocolName);
     map.addSource(nextSourceId, { type: 'raster', tiles: [tileBase], tileSize: 1024, minzoom: 1, maxzoom: 1, bounds: [-180, -85.05112878, 180, 85.05112878] });
     // 双缓冲：新图层先以透明方式加载，旧年份继续保持可见，避免删除/重建之间出现空白闪烁。
     map.addLayer({ id: nextLayerId, type: 'raster', source: nextSourceId, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } }, firstLibertyBoundaryLayerId());
     rasterPendingSourceId = nextSourceId; rasterPendingLayerId = nextLayerId;
-    const ready = await readyPromise;
+    const { ready, error: rasterError } = await readyPromise;
+    if (rasterError) throw rasterError;
     if (!ready || token !== rasterToken || state.mode !== 'raster' || gas !== state.gas || year !== state.year) {
       if (rasterPendingSourceId === nextSourceId) clearPendingRaster();
       return;
     }
     // 同一个 JavaScript 任务内显示新层并移除旧层，浏览器只绘制切换后的新帧，不会出现空栅格帧。
     map.setPaintProperty(nextLayerId, 'raster-opacity', state.opacity);
-    const previousLayerId = rasterLayerId, previousSourceId = rasterSourceId;
-    rasterSourceId = nextSourceId; rasterLayerId = nextLayerId; rasterPendingSourceId = rasterPendingLayerId = null;
+    const previousLayerId = rasterLayerId, previousSourceId = rasterSourceId, previousProtocol = rasterProtocol;
+    rasterSourceId = nextSourceId; rasterLayerId = nextLayerId; rasterProtocol = protocolName;
+    rasterPendingSourceId = rasterPendingLayerId = rasterPendingProtocol = null;
     if (previousLayerId && map.getLayer(previousLayerId)) map.removeLayer(previousLayerId);
     if (previousSourceId && map.getSource(previousSourceId)) map.removeSource(previousSourceId);
+    if (previousProtocol) maplibregl.removeProtocol(previousProtocol);
     map.triggerRepaint();
-    // MapLibre v5 Globe 在约 1.25 以下可能仅保留球面父级瓦片而不向 z1 raster source 发 GET；
-    // 进入栅格模式时保证缩放至少 1.55，使每年/每气体四张瓦片真实请求并显示。
-    if (map.getZoom() > 4.2 || map.getZoom() < 1.55) map.jumpTo({ zoom: 1.55 });
     setStatus(`${GAS_LABELS[gas]} · ${year} · 当前年度全球格网已加载`);
-  } catch (error) { showError(error); }
+  } catch (error) { clearPendingRaster(); showError(error); }
 }
 
 async function ensureHeat() {
@@ -932,7 +964,7 @@ async function setMode(mode) {
     if (!RASTER_GASES.includes(state.gas)) state.gas = 'ghg';
     setSelectOptions($('gas-select'), RASTER_GASES.map((key) => ({ value: key, label: GAS_LABELS[key] })), state.gas);
     show($('gas-select').closest('.control'), true); show($('industry-control'), false); show($('indicator-control'), false); show($('period-control'), false); show($('heat-direct-control'), false); show($('opacity-control'), true); show($('country-opacity-control'), false);
-    $('mode-note').className = 'notice info'; $('mode-note').textContent = `${RASTER_DISPLAY_NAME}：全部温室气体、化石燃料二氧化碳、甲烷、氧化亚氮各自覆盖 1970—2024 每年，每年使用独立年度栅格。当前只读取${GAS_LABELS[state.gas]} ${state.year} 的四张瓦片；生物源二氧化碳不并入总图，含氟气体不合成。`;
+    $('mode-note').className = 'notice info'; $('mode-note').textContent = '温室气体排放 · 温室气体直观呈现：可选择查看全部温室气体、化石燃料二氧化碳、甲烷和氧化亚氮四类气体情况。';
     $('map-caption').textContent = `${RASTER_DISPLAY_NAME} · OpenFreeMap Liberty 无国界地理参照底图 · 中文国名注记 · 面积密度（四气体、1970—2024）。`;
     setCountryModeVisibility(false); setHeatLayersVisibility(false);
     await updateRaster();

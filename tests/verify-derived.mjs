@@ -85,13 +85,14 @@ test('OpenFreeMap Liberty、中文国名、两套搜索、八区域、透明度�
   const tianditu=fs.readFileSync(path.join(ROOT,'src','tianditu.js'),'utf8');
   const pkg=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));assert(pkg.scripts['normalize:city-names']&&pkg.scripts['prepare:all'].includes('normalize:city-names'));
   for(const text of ['https://tiles.openfreemap.org/styles/liberty','configureLibertyLabels','officialCountryLabelExpression','firstLibertyBoundaryLayerId',"id: 'country-fill', type: 'fill'",'id="country-search-input"','id="city-search-input"','searchChineseRecords','EXCLUDED_INDUSTRY_CODES','landing-research','landing-colophon','id="section-indicator"','id="back-home"','地图说明','研究方法：','数据来源：','读图指南 · 双生热场','先看尺度，再读颜色','按下面三步读图','直接显示热岛强度（不聚合）','maybeShowHint(push)','图例单位：t CO2e / 人 / 年','颜色越深表示人均排放越高','周熙','中国科学院地理科学与资源研究所','GS(2016)1666号','自然断点法分为七级','COUNTRY_LEVELS','各选择动态断点']) assert(source.includes(text),text);
-  for(const text of ['configureLibertyFigureGround','removeLibertyNaturalEarth','FIGURE_GROUND_PALETTE','preferredPixelRatio','requestAnimationFrame(processHover)','renderWorldCopies: false','中文名称：','底图与版图：','1. 底图参照：','底图无国界，仅供地理参照，不作国界表达','2. 国家分级：','来源标准地图的审图号','3. 南海诸岛与岛礁：','4. 天地图预留：','默认关闭的天地图 WMTS 接入位','支持换用天地图/自然资源部标准底图并标注审图号','有效浏览器端 token','Referer 域名白名单','ODbL','2026-12-16','fetchJsonInWorker','cluster: true','clusterMaxZoom: 4','heat-clusters-layer']) assert(source.includes(text),text);
+  for(const text of ['configureLibertyFigureGround','removeLibertyNaturalEarth','FIGURE_GROUND_PALETTE','preferredPixelRatio','requestAnimationFrame(processHover)','renderWorldCopies: false','中文名称：','底图与版图：','1. 底图参照：','底图无国界，仅供地理参照，不作国界表达','2. 国家分级：','来源标准地图的审图号','3. 南海诸岛与岛礁：','4. 天地图预留：','默认关闭的天地图 WMTS 接入位','支持换用天地图/自然资源部标准底图并标注审图号','有效浏览器端 token','Referer 域名白名单','温室气体排放 · 温室气体直观呈现：可选择查看全部温室气体、化石燃料二氧化碳、甲烷和氧化亚氮四类气体情况。','ODbL','2026-12-16','fetchJsonInWorker','cluster: true','clusterMaxZoom: 4','heat-clusters-layer']) assert(source.includes(text),text);
   assert(fs.existsSync(path.join(ROOT,'src','json-worker.js')));
   for(const text of ['cooperativeGestures: true','watchPosition','deviceorientationabsolute','serviceWorker.register','locate-btn']) assert(source.includes(text),text);
   for(const text of ['heat-direct-toggle','heat-all-layer','heat-all-cities','heatDirect']) assert(source.includes(text),text);
   for(const text of ['official-supplements.geojson','official-country-outline','official-nine-dash-line','official-island-shoreline','official-island-labels','setCountryModeVisibility']) assert(source.includes(text),text);
   assert(!source.includes('setHoveredCountry')&&!source.includes('setHoveredHeat')&&!source.includes("['feature-state', 'hovered']")&&!source.includes("'fill-outline-color'"));
   for(const file of ['manifest.webmanifest','sw.js','icon.svg']) assert(fs.existsSync(pub(file)),file);
+  const sw=fs.readFileSync(pub('sw.js'),'utf8'); assert(sw.includes("shuang-sheng-rechang-v3")&&sw.includes('/\\/data\\/rasters\\/')&&sw.includes('cached')&&sw.includes('return cached'));
   assert(tianditu.includes('enabled: false')&&tianditu.includes('REPLACE_WITH_TIANDITU_TOKEN')&&tianditu.includes('loadTiandituBasemap')&&tianditu.includes('buildTiandituTileUrls'));
   assert(!source.includes('raster-saturation')&&!source.includes("map.setPaintProperty(layer.id, 'raster-contrast'"));
   for(const text of ["id: 'official-boundary-line'","id: 'official-boundary-casing'","id: 'country-fill-outline'",'未明确指定','field-diagram','landing-orbit','landing-topline','现代地图学课程作业作者','open-standards','standards-dialog','approval-banner']) assert(!source.includes(text),text);
@@ -125,8 +126,9 @@ test('最新文案：图集说明、放大首屏、无选项序号、新二级�
   assert(source.includes('圆内数字为聚合城市数；放大后显示单个城市热岛强度。'));
   assert(!source.includes('原始说明中的“摄氏度”换算尚未完成')&&!source.includes('单位待核验，不乘 0.01')&&!source.includes('负值保留'));
   assert(!source.includes('更冷（负值保留）')&&source.includes('负温差直接显示为蓝色'));
-  assert(source.includes('function configureTimelineForMode')&&source.includes('const start = heatMode ? 2001 : 1970, end = heatMode ? 2020 : 2024')&&source.includes('[2001, 2005, 2010, 2015, 2020]')&&source.includes('年份 · 2001—2020')&&source.includes('每年使用独立年度栅格'));
-  assert(source.includes('function waitForRasterReady')&&source.includes('双缓冲')&&source.includes('rasterPendingSourceId')&&source.includes("$('details').hidden = mode === 'raster'"));
+  assert(source.includes('function configureTimelineForMode')&&source.includes('const start = heatMode ? 2001 : 1970, end = heatMode ? 2020 : 2024')&&source.includes('[2001, 2005, 2010, 2015, 2020]')&&source.includes('年份 · 2001—2020'));
+  assert(source.includes('温室气体排放 · 温室气体直观呈现：可选择查看全部温室气体、化石燃料二氧化碳、甲烷和氧化亚氮四类气体情况。')&&!source.includes('当前只读取${GAS_LABELS[state.gas]} ${state.year} 的四张瓦片'));
+  assert(source.includes('function waitForRasterReady')&&source.includes('双缓冲')&&source.includes('rasterPendingSourceId')&&source.includes("$('details').hidden = mode === 'raster'")&&source.includes('pollSourceLoaded')&&source.includes('map.getZoom() > 4.2 || map.getZoom() < 1.55')&&source.includes('addProtocol')&&source.includes('removeProtocol')&&!source.includes('preloadRasterTiles')&&!source.includes('createImageBitmap(blob)'));
   assert(css.includes('.hud-method:not(.collapsed)')&&css.includes('width: min(680px, calc(100vw - 32px))')&&css.includes('font-size: 12px; line-height: 1.75')&&css.includes('font-size: 11.5px; line-height: 1.72'));
   assert(css.includes('font-size: clamp(64px, 10vw, 126px)')&&css.includes('font-size: clamp(16px, 1.55vw, 21px)'));
 });

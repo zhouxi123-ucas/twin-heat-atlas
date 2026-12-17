@@ -268,6 +268,7 @@ check('左上角返回首页可重新进入，且每次从首页进入都会再�
 
 // D281 GHG 2024：先确认通过 UI 只请求当前气体/年份的 4 张瓦片。
 const rasterResponses = []; page.on('response', (r) => { if (r.url().includes('/data/rasters/')) rasterResponses.push({ url: r.url(), status: r.status() }); });
+const rasterRequests = []; page.on('request', (r) => { if (r.url().includes('/data/rasters/')) rasterRequests.push(r.url()); });
 await page.locator('.emission-subtab[data-emission-view="raster"]').click();
 await page.waitForFunction(() => document.querySelector('#mode-status')?.textContent.includes('全部温室气体 · 2024 · 当前年度全球格网已加载'), null, { timeout: 30000 });
 const rasterInfo = await page.evaluate(() => {
@@ -277,6 +278,7 @@ const rasterInfo = await page.evaluate(() => {
     layers: ids,
     sources: Object.keys(m.getStyle().sources),
     legend: document.querySelector('#legend').innerText,
+    modeNote: document.querySelector('#mode-note').innerText,
     detailsHidden: document.querySelector('#details').hidden && getComputedStyle(document.querySelector('#details')).display === 'none',
     rasterId,
     boundaryVisibility: { boundary_3: m.getLayoutProperty('boundary_3', 'visibility') || 'visible', boundary_2: m.getLayoutProperty('boundary_2', 'visibility') || 'visible' },
@@ -292,7 +294,7 @@ const rasterTimeline = await page.evaluate(() => ({ min: document.querySelector(
 check('D281 真实栅格模式启用 MapLibre raster layer', rasterInfo.layers.some((x) => x.includes('raster')) && rasterInfo.sources.some((x) => x.startsWith('raster-')), rasterInfo.layers.join(','));
 check('温室气体直观呈现模式隐藏无用的数据详情栏', rasterInfo.detailsHidden);
 check('D281 年份条保持 1970—2024 逐年选择', rasterTimeline.min === '1970' && rasterTimeline.max === '2024' && rasterTimeline.step === '1' && rasterTimeline.caption.includes('逐年 1970—2024') && rasterTimeline.ticks.includes('1970') && rasterTimeline.ticks.includes('2024'), JSON.stringify(rasterTimeline));
-check('D281 当前仅请求 GHG 2024 的 4 张 PNG', uniqueRaster.length === 4 && uniqueRaster.every((r) => r.status === 200 && r.url.includes('/rasters/ghg/2024/1/')), uniqueRaster.map((r) => `${r.status} ${r.url.split('/').at(-3)}/x${r.url.split('/').at(-2)}y${r.url.split('/').at(-1)}`).join(', '));
+check('温室气体直观呈现当前仅请求 GHG 2024 的 4 张 PNG，无重复预下载且说明文案准确', uniqueRaster.length === 4 && rasterRequests.length === 4 && uniqueRaster.every((r) => r.status === 200 && r.url.includes('/rasters/ghg/2024/1/')) && rasterInfo.modeNote === '温室气体排放 · 温室气体直观呈现：可选择查看全部温室气体、化石燃料二氧化碳、甲烷和氧化亚氮四类气体情况。', `${uniqueRaster.length} responses / ${rasterRequests.length} requests · ${rasterInfo.modeNote}`);
 check('D281 图例写明面积密度单位、颜色含义、固定断点、透明规则和量化说明', rasterInfo.legend.includes('t CO2e / km² / 年') && rasterInfo.legend.includes('颜色含义：') && rasterInfo.legend.includes('深紫色到亮黄色表示单位面积年排放密度由低到高') && rasterInfo.legend.includes('跨气体和年份保持一致') && rasterInfo.legend.includes('[3000, 30000)') && rasterInfo.legend.includes('透明') && rasterInfo.legend.includes('32 位浮点'));
 check('D281 模式保留官方九段线、岛礁与中文国名，Liberty 行政边界隐藏', rasterInfo.rasterId && rasterInfo.layers.indexOf(rasterInfo.rasterId) < rasterInfo.layers.indexOf('boundary_3') && rasterInfo.layers.indexOf('boundary_3') < rasterInfo.layers.indexOf('boundary_2') && rasterInfo.boundaryVisibility.boundary_3 === 'none' && rasterInfo.boundaryVisibility.boundary_2 === 'none' && rasterInfo.countryLabelsVisible && rasterInfo.otherSymbolsHidden && rasterInfo.officialOverlayAbsent && rasterInfo.supplementsVisible && rasterInfo.supplementsOnTop, `${rasterInfo.rasterId} < hidden boundary_3 < hidden boundary_2; official supplements on top`);
 await page.evaluate(() => {

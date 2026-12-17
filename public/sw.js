@@ -1,4 +1,4 @@
-const CACHE = 'shuang-sheng-rechang-v2';
+const CACHE = 'shuang-sheng-rechang-v3';
 const MAX_RUNTIME_ENTRIES = 360;
 
 self.addEventListener('install', (event) => {
@@ -23,7 +23,15 @@ self.addEventListener('fetch', (event) => {
       const keys = await cache.keys();
       for (let i = 0; i < keys.length - MAX_RUNTIME_ENTRIES; i++) await cache.delete(keys[i]);
     };
-    // 页面导航与未加哈希的数据文件优先联网，避免部署后继续显示旧版几何或元数据；离线时再回退缓存。
+    // 栅格瓦片按“气体/年份”分成 220 组不可变年度资源，访问后缓存优先，回放已看年份无需等待网络。
+    if (/\/data\/rasters\/(?:ghg|co2|ch4|n2o)\/\d{4}\/1\/[01]\/[01]\.png$/.test(url.pathname)) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      event.waitUntil(store(response.clone()).catch(() => null));
+      return response;
+    }
+    // 页面导航与其他未加哈希的数据文件优先联网，避免部署后继续显示旧版几何或元数据；离线时再回退缓存。
     if (request.mode === 'navigate' || /\/data(?:\/|$)/.test(url.pathname)) {
       try {
         const response = await fetch(request);
