@@ -87,6 +87,18 @@
         </div>
       </header>
 
+      <nav id="region-bar" class="panel region-bar" aria-label="区域聚焦">
+        <button class="region-btn" data-region="china" type="button">中国</button>
+        <button class="region-btn active" data-region="global" type="button">全球</button>
+        <button class="region-btn" data-region="asia" type="button">亚洲</button>
+        <button class="region-btn" data-region="europe" type="button">欧洲</button>
+        <button class="region-btn" data-region="north-america" type="button">北美洲</button>
+        <button class="region-btn" data-region="south-america" type="button">南美洲</button>
+        <button class="region-btn" data-region="africa" type="button">非洲</button>
+        <button class="region-btn" data-region="oceania" type="button">大洋洲</button>
+      </nav>
+
+      <div class="hud-dock">
       <section id="panel" class="panel hud-controls" aria-label="地图控制">
         <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-content">控制面板 ▾</button>
         <div id="panel-content">
@@ -154,19 +166,11 @@
         </div>
       </section>
 
-      <nav id="region-bar" class="panel region-bar" aria-label="区域聚焦">
-        <button class="region-btn" data-region="china" type="button">中国</button>
-        <button class="region-btn active" data-region="global" type="button">全球</button>
-        <button class="region-btn" data-region="asia" type="button">亚洲</button>
-        <button class="region-btn" data-region="europe" type="button">欧洲</button>
-        <button class="region-btn" data-region="north-america" type="button">北美洲</button>
-        <button class="region-btn" data-region="south-america" type="button">南美洲</button>
-        <button class="region-btn" data-region="africa" type="button">非洲</button>
-        <button class="region-btn" data-region="oceania" type="button">大洋洲</button>
-      </nav>
-
       <aside class="panel hud-legend" aria-labelledby="legend-title">
-        <h2 id="legend-title">动态图例</h2>
+        <div class="legend-head">
+          <h2 id="legend-title">动态图例</h2>
+          <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="true" aria-controls="legend">收起图例 ▴</button>
+        </div>
         <div id="legend"></div>
       </aside>
 
@@ -184,7 +188,7 @@
         </div>
       </section>
 
-      <section class="panel hud-time" aria-label="年份时间轴">
+      <section id="time-panel" class="panel hud-time" aria-label="年份时间轴">
         <div class="time-row">
           <div class="time-year"><span class="time-caption" id="timeline-caption">年份 · 1970—2024</span><output id="year-output">2024</output></div>
           <button id="play-btn" class="play-btn" type="button" title="播放 / 暂停年份" aria-label="播放年份">▶</button>
@@ -196,6 +200,7 @@
         </div>
         <div id="mode-status" class="status" role="status" aria-live="polite">正在加载真实数据…</div>
       </section>
+      </div>
 
       <section class="panel hud-method collapsed" id="method-panel">
         <button id="method-toggle" class="method-toggle" type="button" aria-expanded="false">地图说明 ▾</button>

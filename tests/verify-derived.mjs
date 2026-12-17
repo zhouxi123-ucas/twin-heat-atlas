@@ -99,6 +99,8 @@ test('OpenFreeMap Liberty、中文国名、两套搜索、八区域、透明度�
   assert(!/GS\(2021\)5443号|GS\(2023\)2767号/.test(source));assert(!/elevation-tiles-prod|terrarium|raster-dem|terrain-hillshade|terrain-toggle|AWS Open Data/i.test(source));
   for(const text of ['.landing-research','grid-template-columns: repeat(3, minmax(0, 1fr))','.landing-colophon','.landing-hero-copy','.work-title','.section-indicator','.back-home-link','.legend-topic']) assert(css.includes(text),text);
   for(const text of ['@media (min-width: 1800px)','@media (min-width: 3000px)','.hud-controls { top: 34px','width: min(1280px']) assert(css.includes(text),text);
+  assert(source.includes('class="hud-dock"')&&source.includes('id="legend-toggle"')&&source.includes('id="time-panel"')&&source.includes('function setLegendCollapsed'));
+  for(const text of ['.hud-dock { display: contents; }','.hud-dock { position: absolute','.hud-legend.collapsed #legend { display: none; }','.hud-chart.collapsed { height: 48px !important','.legend-toggle { display: block','max-height: 48dvh','height: 60px','top: 70px']) assert(css.includes(text),text);
   for(const text of ['.field-diagram','.thermal-lobe','.landing-orbit','.landing-topline','.research-eyebrow']) assert(!css.includes(text),text);
   const labels=[...source.matchAll(/data-region="[^"]+" type="button">([^<]+)<\/button>/g)].map(x=>x[1]);assert.deepEqual(labels,['中国','全球','亚洲','欧洲','北美洲','南美洲','非洲','大洋洲']);
 });

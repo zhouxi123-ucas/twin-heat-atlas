@@ -120,6 +120,12 @@ function setChartCollapsed(collapsed) {
   button.textContent = collapsed ? '▴' : '▾';
   button.title = collapsed ? '展开详情' : '收起详情';
 }
+function setLegendCollapsed(collapsed) {
+  const panel = document.querySelector('.hud-legend'), button = $('legend-toggle');
+  panel.classList.toggle('collapsed', collapsed);
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.textContent = collapsed ? '展开图例 ▾' : '收起图例 ▴';
+}
 function detailBody(hasSelection) {
   const panel = $('details');
   panel.classList.toggle('has-selection', !!hasSelection);
@@ -1061,6 +1067,7 @@ function bindUi() {
     if (map?.getLayer('country-fill')) map.setPaintProperty('country-fill', 'fill-opacity', ['case', ['==', ['get', 'class'], -1], Math.min(0.55, state.countryOpacity * 0.7), state.countryOpacity]);
   });
   $('panel-toggle').addEventListener('click', () => { const panel = $('panel'), collapsed = panel.classList.toggle('collapsed'); $('panel-toggle').setAttribute('aria-expanded', String(!collapsed)); $('panel-toggle').textContent = collapsed ? '展开控制面板 ▸' : '控制面板 ▾'; requestAnimationFrame(fitHudPanels); });
+  $('legend-toggle').addEventListener('click', () => setLegendCollapsed(!document.querySelector('.hud-legend').classList.contains('collapsed')));
   window.addEventListener('resize', () => requestAnimationFrame(() => {
     if (map) { const ratio = preferredPixelRatio(); if (Math.abs(map.getPixelRatio() - ratio) > 0.01) map.setPixelRatio(ratio); }
     fitHudPanels();
@@ -1127,6 +1134,7 @@ async function start() {
   if (matchMedia('(max-width: 768px)').matches) {
     if (!$('panel').classList.contains('collapsed')) { $('panel').classList.add('collapsed'); $('panel-toggle').setAttribute('aria-expanded', 'false'); $('panel-toggle').textContent = '展开控制面板 ▸'; }
     setChartCollapsed(true);
+    setLegendCollapsed(true);
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(assetUrl('sw.js'), { scope: assetUrl('./') }).catch(() => {});
   $('enter-emissions').addEventListener('click', () => enterSection('emissions'));
