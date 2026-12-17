@@ -1053,10 +1053,10 @@ function renderSources() {
     <p><strong>城市热岛强度：</strong>八类真实指标（AMod2、SMod2、Mod1、Mod2、SMyd1、Myd1、Myd2、SAT），每类均取动态等面积法强度，使用白天与夜间的年度平均值；2001—2020（Aqua 两指标从 2003 起），9345 城。单位为 °C：Version 2 CSV 已存储为带小数的浮点摄氏度温差，不再乘以 0.01；负温差直接显示为蓝色。</p>
     <p><strong>中文名称：</strong>9345 个城市按 WGS84 坐标匹配 GeoNames cities500 独立居民点（排除 PPLX 街区、按人口加权），优先采用 alternateNamesV2 中文别名；无别名时按 GeoNames ID 查询 Wikidata 中文标签，并保留来源与回退审计（GeoNames CC BY 4.0，Wikidata CC0），不是 CityInfo.xlsx 原始字段。${countryZhDocument.counts.mfaOfficial} 个国家统计单元采用中国外交部现行“国家（地区）”清单名称，中国使用“中华人民共和国”；${countryZhDocument.counts.territoryCommon} 个非建交清单中的非主权领地使用并单列标记中国通用译名；${countryZhDocument.counts.compositeUnits} 个 EDGAR 合并报告单元地图显示名为“苏丹”，EDGAR 报告名为“Sudan and South Sudan”。地图注记、国家与城市搜索、定位和数据详情共用同一中文名称对象。</p>
     <p><strong>底图与版图：</strong></p>
-    <p><strong>1. 底图参照：</strong>OpenFreeMap Liberty 以低饱和道路、水系、建筑、用地和中文国名注记提供地理参照；其自带的三组行政边界始终隐藏。国家分级专题还会隐藏 Liberty 的海岸、植被、水体和用地等冲突轮廓，避免出现第二套边界。</p>
-    <p><strong>2. 国家分级：</strong>国家分级专题中，填色面与可见国界共用同一 GS(2016)1666号官方派生几何，点击命中也使用该几何；台湾、香港、澳门与大陆同色。该几何用于全球小比例尺统计展示，不用于大比例尺边界判断，也不构成官方审图结论。</p>
+    <p><strong>1. 底图参照：</strong>底图无国界，仅供地理参照，不作国界表达。OpenFreeMap Liberty 以低饱和道路、水系、建筑、用地和中文国名注记提供地理参照；其自带的三组行政边界始终隐藏。国家分级专题还会隐藏 Liberty 的海岸、植被、水体和用地等冲突轮廓，避免出现第二套边界。</p>
+    <p><strong>2. 国家分级：</strong>国家分级专题中，填色面与可见国界共用同一 GS(2016)1666号官方派生几何，点击命中也使用该几何；台湾、香港、澳门与大陆同色。GS(2016)1666号是来源标准地图的审图号；该几何用于全球小比例尺统计展示，不用于大比例尺边界判断，也不构成官方审图结论。</p>
     <p><strong>3. 南海诸岛与岛礁：</strong>九段线、钓鱼岛、赤尾屿和南海诸岛来自同一官方 SHP 包的附件并在各模式显示；同一附件还提供 455 条岛礁岸线。补充线和中文岛名标签始终位于专题层与 Liberty 图层之上，不会被栅格或城市点遮挡。</p>
-    <p><strong>4. 天地图预留：</strong>前端仅保留默认关闭的天地图 WMTS 接入位，当前不请求天地图；启用时须自行配置有效浏览器端 token，并按实际采用的天地图或自然资源部标准底图要求标注审图号。</p>
+    <p><strong>4. 天地图预留：</strong>前端仅保留默认关闭的天地图 WMTS 接入位，当前不请求天地图；支持换用天地图/自然资源部标准底图并标注审图号。启用时须自行配置有效浏览器端 token 并在控制台设置 Referer 域名白名单，不得把高权限或付费 API Key 明文写入仓库。</p>
     <p><strong>底图署名与许可：</strong>OpenFreeMap Liberty · © OpenMapTiles · © OpenStreetMap contributors；OpenStreetMap 数据采用 ODbL 许可。本工程于 2026-12-16 核验接入，在线底图版本随 OpenFreeMap 服务更新。</p>
     <div class="source-credit-rows">
       <p class="source-tag">作者：周熙 · 中国科学院地理科学与资源研究所</p>
