@@ -6,6 +6,13 @@
 
 本项目在代码实现、文案整理、预处理脚本和测试脚本编写过程中使用了 OpenAI Codex AI 编程辅助工具。数据源选择、口径确认、专家纠偏、结果审核与公开发布责任由作者承担。AI 未被用于生成国界几何、排放数值、人口或热岛观测值；所有公开数值均来自项目内记录的 EDGAR、World Bank/UN WPP、D281 和城市热岛原始数据及其可复现派生流程。
 
+### 数据来源链接
+
+- 温室气体分级专题数据来源：[EDGAR_2025_GHG](https://edgar.jrc.ec.europa.eu/dataset_ghg2025#p2)
+- 温室气体直观呈现数据来源：[百度网盘](https://pan.baidu.com/s/1pc-zmF1C4Rw5TiXfRQncRA)
+- 城市热岛强度数据来源：[百度网盘](https://pan.baidu.com/s/1mJI3Bw4-OyOP8tXiIZCkkw?pwd=nsau)（提取码：`nsau`）
+- 标准世界地图行政区划数据来源：[百度网盘](https://pan.baidu.com/s/1kLqCuN3YTl7Lv6i3LBplGg?pwd=4cjm)（提取码：`4cjm`）
+
 ### 精简仓库与离线资料
 
 为满足上传与 GitHub Pages 发布要求，`homework/` 根目录明确保留 `index.html`、`data/` 与 `README.md`。其中 `data/` 是网页直接使用的唯一数据源（约 114 MiB），不是原始 10 GB 资料；原始资料与中间缓存已移至同盘 `../homework-offline-archive/data/` 和 `../homework-offline-archive/work/`，未删除。`.gitignore` 排除 `work/`、`node_modules/` 与 `dist/`，但不排除根目录 `data/`；本地不保留 `dist/`，需要预览时执行 `npm run build` 重新生成，GitHub Actions 也会在部署端自动生成。当前仓库内容约 115 MiB，最大的单文件约 4.7 MiB，不需要 Git LFS。如需重新执行预处理，可将归档目录通过脚本的 `--input` 参数传入；网页运行不依赖原始大文件。
